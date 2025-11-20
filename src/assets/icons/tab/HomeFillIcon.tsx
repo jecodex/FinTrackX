@@ -1,0 +1,15 @@
+import * as React from 'react';
+import Svg, { SvgProps, Path } from 'react-native-svg';
+import { useThemeColors } from '../../../constants/theme';
+const HomeFillIcon = (props: SvgProps) => {
+  const { icon } = useThemeColors();
+  return (
+    <Svg width={24} height={24} viewBox="0 0 24 24" {...props}>
+      <Path
+        fill={props.color ?? icon}
+        d="M21.188 7.768a3 3 0 0 0-1.15-1.31l-6.47-4a3 3 0 0 0-3.15 0l-6.47 4a3 3 0 0 0-1.12 1.28 3 3 0 0 0-.23 1.7l1.67 10a3 3 0 0 0 1 1.79 2.92 2.92 0 0 0 1.93.69h2.54a.74.74 0 0 0 .75-.75v-3.65a.82.82 0 0 1 .81-.81h1.33a.84.84 0 0 1 .58.24.81.81 0 0 1 .23.57v3.72a.76.76 0 0 0 .75.75h2.59a3 3 0 0 0 2.94-2.49l1.67-10a2.94 2.94 0 0 0-.2-1.73m-4.74 4.1h-8.86a1 1 0 1 1 0-2h8.9a1 1 0 0 1 0 2z"
+      />
+    </Svg>
+  );
+};
+export default HomeFillIcon;
