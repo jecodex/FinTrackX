@@ -1,99 +1,50 @@
-// import { FlatList, TouchableOpacity, View } from 'react-native';
-// import React, { useCallback } from 'react';
-// import KModal from '../global/KModal';
-// import { ICONS } from '../../constants/assetsPath';
-// import KText from '../global/KText';
-// import { FONTS } from '../../constants/fonts';
-// import { screenHeight } from '../../utils/dimensions';
-// import { useFocusEffect } from '@react-navigation/native';
-// import { CategoryType, getCategories } from '../../helper/category';
-// import { useThemeColors } from '../../constants/theme';
-// import { navigate } from '../../utils/navigate';
-// import { ROUTES } from '../../constants/routes';
-
-// export default function SelectCategory({
-//   showModal,
-//   setShowModal,
-//   activeTab,
-//   selectedCategory,
-//   setSelectedCategory
-// }: any) {
-//   const [categories, setCategories] = React.useState<any[]>([]);
-
-//   const fetchCategories = async () => {
-//     const data = await getCategories();
-
-//     const formatted = data.map((item: any) => ({
-//       id: item._raw.id,
-//       name: item._raw.name,
-//       type: item._raw.type as CategoryType,
-//       icon: item._raw.icon,
-//     }));
-
-//     setCategories(formatted);
-//   };
-
-//   useFocusEffect(
-//     useCallback(() => {
-//       fetchCategories();
-//     }, []),
-//   );
-
-//   const filtered = categories.filter(c => c.type === activeTab.toLowerCase());
-//   const { iconWrapper } = useThemeColors();
-
-//   return (
-//     <KModal visible={showModal} onClose={() => setShowModal(false)}>
-//       <View style={{ height: screenHeight * 0.8 }}>
-//         <View className="flex-row justify-between items-center">
-//           <View className="flex-row items-center gap-2 ">
-//             <ICONS.tab.CategoryOutlineIcon />
-//             <KText variant="h2" fontFamily={FONTS.semiBold}>
-//               {activeTab} Category
-//             </KText>
-//           </View>
-//           <TouchableOpacity onPress={() => navigate(ROUTES.ADD_CATEGORY)}>
-//             <ICONS.common.AddCategoryIcon />
-//           </TouchableOpacity>
-//         </View>
-
-//         <FlatList
-//           data={filtered}
-//           keyExtractor={item => item.id}
-//           renderItem={({ item }) => {
-//             const IconComponent =
-//               ICONS.category[item.icon as keyof typeof ICONS.category];
-//             return (
-//               <TouchableOpacity
-//                 className="rounded-xl"
-//                 style={{ backgroundColor: iconWrapper }}
-//               >
-//                 <View className="p-3 justify-center items-center">
-//                   {IconComponent ? <IconComponent /> : <KText>No Icon</KText>}
-//                   <KText>{item.name}</KText>
-//                 </View>
-//               </TouchableOpacity>
-//             );
-//           }}
-//           contentContainerClassName="flex-row flex-wrap gap-4 py-6"
-//         />
-//       </View>
-//     </KModal>
-//   );
-// }
-
 import { FlatList, TouchableOpacity, View } from 'react-native';
-import React, { useCallback } from 'react';
+import React from 'react';
 import KModal from '../global/KModal';
 import { ICONS } from '../../constants/assetsPath';
 import KText from '../global/KText';
 import { FONTS } from '../../constants/fonts';
 import { screenHeight } from '../../utils/dimensions';
-import { useFocusEffect } from '@react-navigation/native';
-import { CategoryType, getCategories } from '../../helper/category';
 import { useThemeColors } from '../../constants/theme';
-import { navigate } from '../../utils/navigate';
-import { ROUTES } from '../../constants/routes';
+
+// 🔥 PREDEFINED STATIC CATEGORIES (Expense + Income)
+const PREDEFINED_CATEGORIES = [
+  // -------------------------- EXPENSE --------------------------
+  { id: '1', name: 'Food', type: 'expense', icon: 'Food' },
+  { id: '2', name: 'Transport', type: 'expense', icon: 'Transport' },
+  { id: '3', name: 'Shopping', type: 'expense', icon: 'Shopping' },
+  { id: '4', name: 'Rent', type: 'expense', icon: 'Rent' },
+  { id: '5', name: 'Electricity', type: 'expense', icon: 'Electricity' },
+  { id: '6', name: 'Gas Bill', type: 'expense', icon: 'Gas' },
+  { id: '7', name: 'Internet Bill', type: 'expense', icon: 'Internet' },
+  { id: '8', name: 'Phone Bill', type: 'expense', icon: 'Phone' },
+  { id: '9', name: 'Fuel', type: 'expense', icon: 'Fuel' },
+  { id: '10', name: 'Car', type: 'expense', icon: 'Car' },
+  { id: '11', name: 'Taxi', type: 'expense', icon: 'Taxi' },
+  { id: '12', name: 'Health', type: 'expense', icon: 'Health' },
+  { id: '13', name: 'Medicines', type: 'expense', icon: 'Medicines' },
+  { id: '14', name: 'Hospital', type: 'expense', icon: 'Hospital' },
+  { id: '15', name: 'Gym', type: 'expense', icon: 'Gym' },
+  { id: '16', name: 'Sports', type: 'expense', icon: 'Sports' },
+  { id: '17', name: 'Entertainment', type: 'expense', icon: 'Entertainment' },
+  { id: '18', name: 'Music', type: 'expense', icon: 'Music' },
+  { id: '19', name: 'Book', type: 'expense', icon: 'Book' },
+  { id: '20', name: 'Clothing', type: 'expense', icon: 'Clothing' },
+  { id: '21', name: 'Shoes', type: 'expense', icon: 'Shoes' },
+  { id: '22', name: 'Gifts', type: 'expense', icon: 'Gifts' },
+  { id: '23', name: 'Wedding', type: 'expense', icon: 'Wedding' },
+  { id: '24', name: 'Birthday', type: 'expense', icon: 'Birthday' },
+
+  // --------------------------- INCOME --------------------------
+  { id: '25', name: 'Salary', type: 'income', icon: 'Work' },
+  { id: '26', name: 'Freelance', type: 'income', icon: 'Freelance' },
+  { id: '27', name: 'Business Income', type: 'income', icon: 'Dollar' },
+  { id: '28', name: 'Online Income', type: 'income', icon: 'Online' },
+  { id: '29', name: 'Bonus', type: 'income', icon: 'Credit' },
+  { id: '30', name: 'Gift Received', type: 'income', icon: 'Gifts' },
+  { id: '31', name: 'Delivery Income', type: 'income', icon: 'Delivery' },
+  { id: '32', name: 'Crypto Profit', type: 'income', icon: 'Crypto' },
+];
 
 export default function SelectCategory({
   showModal,
@@ -102,49 +53,33 @@ export default function SelectCategory({
   selectedCategory,
   setSelectedCategory,
 }: any) {
-  const [categories, setCategories] = React.useState<any[]>([]);
-
-  const fetchCategories = async () => {
-    const data = await getCategories();
-
-    const formatted = data.map((item: any) => ({
-      id: item._raw.id,
-      name: item._raw.name,
-      type: item._raw.type as CategoryType,
-      icon: item._raw.icon,
-    }));
-
-    setCategories(formatted);
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchCategories();
-    }, []),
-  );
-
-  const filtered = categories.filter(c => c.type === activeTab.toLowerCase());
   const { iconWrapper } = useThemeColors();
+
+  // Filter category by selected tab (expense/income)
+  const filtered = PREDEFINED_CATEGORIES.filter(
+    item => item.type === activeTab.toLowerCase(),
+  );
 
   return (
     <KModal visible={showModal} onClose={() => setShowModal(false)}>
       <View style={{ height: screenHeight * 0.8 }}>
-        <View className="flex-row justify-between items-center">
-          <View className="flex-row items-center gap-2 ">
+        
+        {/* Header */}
+        <View className="flex-row justify-between items-center mb-4">
+          <View className="flex-row items-center gap-2">
             <ICONS.tab.CategoryOutlineIcon />
             <KText variant="h2" fontFamily={FONTS.semiBold}>
               {activeTab} Category
             </KText>
           </View>
-          <TouchableOpacity onPress={() => navigate(ROUTES.ADD_CATEGORY)}>
-            <ICONS.common.AddCategoryIcon />
-          </TouchableOpacity>
         </View>
 
+        {/* Categories */}
         <FlatList
           data={filtered}
-          keyExtractor={item => item.id}
           numColumns={3}
+          keyExtractor={item => item.id}
+          contentContainerStyle={{ paddingTop: 20, paddingBottom: 50 }}
           renderItem={({ item }) => {
             const IconComponent =
               ICONS.category[item.icon as keyof typeof ICONS.category];
@@ -165,7 +100,12 @@ export default function SelectCategory({
                 }}
               >
                 <View className="p-3 justify-center items-center">
-                  {IconComponent ? <IconComponent /> : <KText>No Icon</KText>}
+                  {IconComponent ? (
+                    <IconComponent width={30} height={30} />
+                  ) : (
+                    <KText>No Icon</KText>
+                  )}
+
                   <KText
                     fontFamily={FONTS.medium}
                     style={{
@@ -179,7 +119,6 @@ export default function SelectCategory({
               </TouchableOpacity>
             );
           }}
-          contentContainerClassName="py-6"
         />
       </View>
     </KModal>

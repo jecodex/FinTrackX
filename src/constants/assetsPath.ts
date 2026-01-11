@@ -31,7 +31,7 @@ import Groceries from '../assets/icons/category/Groceries';
 import Dining from '../assets/icons/category/Dining';
 import Rent from '../assets/icons/category/Rent';
 import Electricity from '../assets/icons/category/Electricity';
-import Water from '../assets/icons/category/water';
+// import Water from '../assets/icons/category/water';
 import Gas from '../assets/icons/category/Gas';
 import Internet from '../assets/icons/category/Internet';
 import Phone from '../assets/icons/category/Phone';
@@ -75,6 +75,8 @@ import EditIcon from '../assets/icons/common/EditIcon';
 import WarningIcon from '../assets/icons/common/WarningIcon';
 import ThemeIcon from '../assets/icons/common/ThemeIcon';
 import BackupIcon from '../assets/icons/common/BackupIcon';
+import PlusIcon from '../assets/icons/common/Plus';
+import WalletIcon from '../assets/icons/common/WalletIcon';
 // const FoodIcon = React.lazy(() => import('../assets/icons/category/FoodIcon'));
 
 export const ICONS = {
@@ -100,6 +102,8 @@ export const ICONS = {
     WarningIcon,
     ThemeIcon,
     BackupIcon,
+    PlusIcon,
+    WalletIcon,
   },
   category: {
     Food,

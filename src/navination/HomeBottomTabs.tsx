@@ -5,49 +5,102 @@ import { COLOR_PALETTE } from '../constants/colors';
 import { ICONS } from '../constants/assetsPath';
 import AnalysisScreen from '../screens/analysis/AnalysisScreen';
 import CategoryScreen from '../screens/category/CategoryScreen';
-import TransactionScreen from '../screens/transaction/TransactionScreen';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, StyleSheet, Platform } from 'react-native';
 import { navigate } from '../utils/navigate';
 import { ROUTES } from '../constants/routes';
 import { useThemeColors } from '../constants/theme';
 import SettingScreen from '../screens/setting/SettingScreen';
+import { useThemeContext } from '../context/ThemeContext';
+import KText from '../components/global/KText';
+import { FONTS } from '../constants/fonts';
 
 const HeaderRight = () => {
+  const { isDark } = useThemeContext();
+  const iconBg = isDark ? 'rgba(255, 255, 255, 0.08)' : '#F9FAFB';
+  const iconColor = isDark ? COLOR_PALETTE.DARK.text.default : COLOR_PALETTE.LIGHT.text.default;
+  
   return (
-    <View className="mr-4">
-      <TouchableOpacity onPress={() => navigate(ROUTES.ADD_TRANSCTION)}>
-        <ICONS.common.AddTransactionIcon />
-      </TouchableOpacity>
-    </View>
-  );
-};
-const CategoryHeaderRight = () => {
-  return (
-    <View className="mr-4">
-      <TouchableOpacity onPress={() => navigate(ROUTES.ADD_CATEGORY)}>
-        <ICONS.common.AddCategoryIcon />
+    <View style={styles.headerRight}>
+      <TouchableOpacity 
+        onPress={() => navigate(ROUTES.ADD_TRANSCTION)}
+        activeOpacity={0.6}
+      >
+        <View style={[styles.headerIconButton, { backgroundColor: iconBg }]}>
+          <ICONS.common.AddTransactionIcon color={iconColor} />
+        </View>
       </TouchableOpacity>
     </View>
   );
 };
 
+const CategoryHeaderRight = () => {
+  const { isDark } = useThemeContext();
+  const iconBg = isDark ? 'rgba(255, 255, 255, 0.08)' : '#F9FAFB';
+  const iconColor = isDark ? COLOR_PALETTE.DARK.text.default : COLOR_PALETTE.LIGHT.text.default;
+  
+  return (
+    <View style={styles.headerRight}>
+      <TouchableOpacity 
+        onPress={() => navigate(ROUTES.ADD_CATEGORY)}
+        activeOpacity={0.6}
+      >
+        <View style={[styles.headerIconButton, { backgroundColor: iconBg }]}>
+          <ICONS.common.AddCategoryIcon color={iconColor} />
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+const TransactionPlaceholder = () => null;
+
 const Tab = createBottomTabNavigator();
+
 export default function HomeBottomTabs() {
-  const { card, icon } = useThemeColors();
+  const { text } = useThemeColors();
+  const { isDark } = useThemeContext();
+  
+  const activeColor = '#3B82F6';
+  const inactiveColor = isDark ? '#9CA3AF' : '#6B7280';
+  const tabBarBg = isDark ? COLOR_PALETTE.DARK.background.primary : '#FFFFFF';
+  const borderColor = isDark ? 'rgba(255, 255, 255, 0.1)' : '#F3F4F6';
+  
   return (
     <Tab.Navigator
       screenOptions={{
         tabBarStyle: {
-          backgroundColor: card,
-          height: 70,
+          backgroundColor: tabBarBg,
+          height: Platform.OS === 'ios' ? 88 : 68,
+          paddingTop: 8,
+          paddingBottom: Platform.OS === 'ios' ? 28 : 12,
+          paddingHorizontal: 8,
+          borderTopWidth: 0,
+          elevation: 0,
+          shadowOpacity: 0,
         },
-        tabBarActiveTintColor: COLOR_PALETTE.LIGHT.icon.active,
-        tabBarInactiveTintColor: icon,
-        // tabBarShowLabel: false,
+        tabBarActiveTintColor: activeColor,
+        tabBarInactiveTintColor: inactiveColor,
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontFamily: FONTS.medium,
+          marginTop: 4,
+        },
         tabBarItemStyle: {
-          alignItems: 'center',
-          flexDirection: 'row',
+          paddingVertical: 4,
         },
+        headerStyle: {
+          backgroundColor: tabBarBg,
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 0,
+        },
+        headerTitleStyle: {
+          fontSize: 18,
+          fontFamily: FONTS.semiBold,
+          color: text,
+        },
+        headerTitleAlign: 'left',
+        headerShadowVisible: false,
       }}
     >
       <Tab.Screen
@@ -73,7 +126,6 @@ export default function HomeBottomTabs() {
       />
       <Tab.Screen
         options={{
-          headerShadowVisible: false,
           headerRight: () => <HeaderRight />,
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
@@ -95,29 +147,34 @@ export default function HomeBottomTabs() {
       />
       <Tab.Screen
         options={{
-          headerShadowVisible: false,
-          headerRight: () => <HeaderRight />,
-          tabBarIcon: ({ focused, color }) =>
+          headerShown: false,
+          tabBarIcon: ({ focused, color, size }) =>
             focused ? (
-              <ICONS.tab.TransactionOutlineIcon
+              <ICONS.common.AddTransactionIcon
                 color={color}
-                width={35}
-                height={35}
+                width={size}
+                height={size}
               />
             ) : (
-              <ICONS.tab.TransactionOutlineIcon
+              <ICONS.common.AddTransactionIcon
                 color={color}
-                width={35}
-                height={35}
+                width={size}
+                height={size}
               />
             ),
+          tabBarLabel: "Add",
         }}
         name="Transaction"
-        component={TransactionScreen}
+        component={TransactionPlaceholder}
+        listeners={{
+          tabPress: (e) => {
+            e.preventDefault();
+            navigate(ROUTES.ADD_TRANSCTION);
+          },
+        }}
       />
       <Tab.Screen
         options={{
-          headerShadowVisible: false,
           headerRight: () => <CategoryHeaderRight />,
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
@@ -139,7 +196,6 @@ export default function HomeBottomTabs() {
       />
       <Tab.Screen
         options={{
-          headerShadowVisible: false,
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <ICONS.tab.SettingFillIcon
@@ -161,3 +217,28 @@ export default function HomeBottomTabs() {
     </Tab.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  headerRight: {
+    marginRight: 16,
+  },
+  headerIconButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  centerButton: {
+    width: 56,
+    height: 56,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  centerLabel: {
+    fontSize: 11,
+    marginTop: 4,
+  },
+});

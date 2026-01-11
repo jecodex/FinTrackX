@@ -1,10 +1,10 @@
 export const COLORS = {
   background: {
-    primary: '#60A5FA',
+    primary: '#F1FFF3',
     secondary: '#F1FFF3',
   },
   card: {
-    primary: '#DFF7E2',
+    primary: '#ffffffff',
     white: '#F1FFF3',
   },
   button: {
@@ -36,19 +36,19 @@ export const COLORS = {
 export const COLOR_PALETTE = {
   LIGHT: {
     background: {
-      primary: '#60A5FA',
-      secondary: '#F1FFF3',
+      primary: '#ffffffff',
+      secondary: '#ffffffff',
     },
     card: {
-      primary: '#DFF7E2',
-      white: '#F1FFF3',
+      primary: '#fbfbfbff',
+      white: '#ffffffff',
     },
     button: {
       active: '#3B82F6',
       default: '#F1FFF3',
     },
     border: {
-      default: '#C6EFD0',
+      default: '#edf0eeff',
       blue: '#60A5FA',
       gray: '#DFF7E2',
     },

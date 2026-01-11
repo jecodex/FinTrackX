@@ -6,7 +6,6 @@ import { COLOR_PALETTE } from '../../constants/colors';
 import { ICONS } from '../../constants/assetsPath';
 import KText from '../../components/global/KText';
 import { FONTS } from '../../constants/fonts';
-import CategoryItem from '../../components/home/CategoryItem';
 import { useThemeColors } from '../../constants/theme';
 import { useThemeContext } from '../../context/ThemeContext';
 import {
@@ -151,22 +150,13 @@ export default function HomeScreen() {
   return (
     <View className="flex-1">
       <HomeHeader />
-      <View className="px-[5%] py-6 gap-6">
+      <View className=" px-[5%] mt-3 gap-6">
         <BalanceCard />
-        <CategoryItem
-          categories={categories.map(c => ({
-            id: c.id,
-            name: c.name,
-            icon: c.icon,
-          }))}
-          activeCategoryId={activeCategory}
-          onPressCategory={setActiveCategory}
-        />
       </View>
 
       <View
         style={{ backgroundColor: backgroundSecondary }}
-        className="flex-1 rounded-t-3xl  gap-4"
+        className="flex-1 rounded-t-3xl mt-4  gap-4"
       >
         <View className="px-[5%] pt-6">
           <KText variant="h2" fontFamily={FONTS.semiBold}>

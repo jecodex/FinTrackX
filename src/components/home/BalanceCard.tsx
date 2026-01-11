@@ -1,12 +1,9 @@
-import { TouchableOpacity, View } from 'react-native';
-import React from 'react';
+import { View, Animated } from 'react-native';
+import React, { useEffect, useRef } from 'react';
 import KText from '../global/KText';
-import { ICONS } from '../../constants/assetsPath';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLOR_PALETTE } from '../../constants/colors';
 import { FONTS } from '../../constants/fonts';
-import { navigate } from '../../utils/navigate';
-import { ROUTES } from '../../constants/routes';
 import { useThemeContext } from '../../context/ThemeContext';
 import { useTotals } from '../../helper/useTotals';
 import { useCurrency } from '../../context/CurrencyContext';
@@ -14,107 +11,136 @@ import { formatCurrency } from '../../utils/formatCurrency';
 
 export default function BalanceCard() {
   const { isDark } = useThemeContext();
-  const { income, expense, transfer, balance } = useTotals();
+  const { income, expense } = useTotals();
   const { selectedCurrency } = useCurrency();
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  // const formatAmount = (value: number) =>
-  //   `$${(value || 0).toLocaleString('en-US')}`;
+  const balance = income - expense;
+  const savingsRate = income > 0 ? ((balance / income) * 100).toFixed(1) : 0;
+
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.02,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 300,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [balance]);
 
   return (
-    <LinearGradient
-      colors={
-        isDark
-          ? COLOR_PALETTE.DARK.gradient.balanceCard
-          : COLOR_PALETTE.LIGHT.gradient.balanceCard
-      }
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{ padding: 15, borderRadius: 20 }}
-    >
-      {/* 🔹 Top Section */}
-      <View className="flex-row justify-between items-start">
-        <View>
-          <KText color={COLOR_PALETTE.LIGHT.text.white}>Total Balance</KText>
-          <KText variant="h1" color={COLOR_PALETTE.LIGHT.text.white}>
-            {/* {formatAmount(balance)} */}
+    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+      <LinearGradient
+        colors={
+          isDark
+            ? COLOR_PALETTE.DARK.gradient.balanceCard
+            : COLOR_PALETTE.LIGHT.gradient.balanceCard
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{
+          padding: 24,
+          borderRadius: 24,
+          overflow: 'hidden',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 12 },
+          shadowOpacity: 0.15,
+          shadowRadius: 20,
+          elevation: 8,
+        }}
+      >
+        {/* 🔹 Decorative Background Elements */}
+        <View
+          style={{
+            position: 'absolute',
+            top: -40,
+            right: -40,
+            width: 200,
+            height: 200,
+            borderRadius: 100,
+            backgroundColor: 'rgba(255,255,255,0.08)',
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: -30,
+            left: -30,
+            width: 150,
+            height: 150,
+            borderRadius: 75,
+            backgroundColor: 'rgba(255,255,255,0.05)',
+          }}
+        />
+
+        {/* 🔹 Header Section */}
+        <View
+          style={{
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1,
+          }}
+        >
+          <KText
+            color={COLOR_PALETTE.LIGHT.text.white}
+            style={{ opacity: 0.9, marginBottom: 8, fontSize: 13 }}
+          >
+            Total Balance
+          </KText>
+          <KText
+            variant="h1"
+            color={COLOR_PALETTE.LIGHT.text.white}
+            fontFamily={FONTS.bold}
+            style={{ fontSize: 48, letterSpacing: -0.5 }}
+          >
             {formatCurrency(balance, selectedCurrency)}
           </KText>
         </View>
+      </LinearGradient>
+    </Animated.View>
+  );
+}
 
-        <TouchableOpacity
-          onPress={() => navigate(ROUTES.ADD_TRANSCTION)}
-          activeOpacity={0.7}
-        >
-          <ICONS.common.AddTransactionIcon
-            color={COLOR_PALETTE.LIGHT.icon.white}
-            height={28}
-            width={28}
-          />
-        </TouchableOpacity>
+// 🔹 Reusable Stat Card Component
+function StatCard({ icon, label, value, bgColor, labelColor }) {
+  return (
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: bgColor,
+        borderRadius: 16,
+        padding: 14,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      <View style={{ marginBottom: 8 }}>
+        {icon}
       </View>
-
-      {/* 🔹 Bottom Totals */}
-      <View className="flex-row justify-between mt-4">
-        {/* Income */}
-        <View className="items-start">
-          <View className="flex-row items-center gap-1">
-            <ICONS.common.IncomeIcon
-              color={COLOR_PALETTE.ACCENT.income}
-              height={18}
-              width={18}
-            />
-            <KText color={COLOR_PALETTE.LIGHT.text.white}>Income</KText>
-          </View>
-          <KText
-            variant="h2"
-            color={COLOR_PALETTE.LIGHT.text.white}
-            fontFamily={FONTS.semiBold}
-          >
-            {/* {formatAmount(income)} */}
-            {formatCurrency(income, selectedCurrency)}
-          </KText>
-        </View>
-
-        {/* Transfer */}
-        <View className="items-start">
-          <View className="flex-row items-center gap-1">
-            <ICONS.common.TransferIcon
-              color={COLOR_PALETTE.ACCENT.transfer}
-              height={18}
-              width={18}
-            />
-            <KText color={COLOR_PALETTE.LIGHT.text.white}>Transfer</KText>
-          </View>
-          <KText
-            variant="h2"
-            color={COLOR_PALETTE.LIGHT.text.white}
-            fontFamily={FONTS.semiBold}
-          >
-            {/* {formatAmount(transfer)} */}
-            {formatCurrency(transfer, selectedCurrency)}
-          </KText>
-        </View>
-
-        {/* Expense */}
-        <View className="items-start">
-          <View className="flex-row items-center gap-1">
-            <ICONS.common.ExpenseIcon
-              color={COLOR_PALETTE.ACCENT.expense}
-              height={18}
-              width={18}
-            />
-            <KText color={COLOR_PALETTE.LIGHT.text.white}>Expense</KText>
-          </View>
-          <KText
-            variant="h2"
-            color={COLOR_PALETTE.LIGHT.text.white}
-            fontFamily={FONTS.semiBold}
-          >
-            {/* {formatAmount(expense)} */}
-            {formatCurrency(expense, selectedCurrency)}
-          </KText>
-        </View>
-      </View>
-    </LinearGradient>
+      <KText
+        color={labelColor}
+        style={{
+          fontSize: 11,
+          opacity: 0.85,
+          marginBottom: 4,
+          textTransform: 'uppercase',
+          letterSpacing: 0.5,
+        }}
+      >
+        {label}
+      </KText>
+      <KText
+        fontFamily={FONTS.semiBold}
+        color={COLOR_PALETTE.LIGHT.text.white}
+        style={{ fontSize: 16, textAlign: 'center' }}
+      >
+        {value}
+      </KText>
+    </View>
   );
 }

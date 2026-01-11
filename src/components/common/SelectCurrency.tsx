@@ -6,49 +6,82 @@ import { FONTS } from '../../constants/fonts';
 import { useCurrency } from '../../context/CurrencyContext';
 import { currencies } from '../../constants/currencies';
 import { useThemeColors } from '../../constants/theme';
-import { COLOR_PALETTE } from '../../constants/colors';
 
 export default function SelectCurrency({ showModal, setShowModal }: any) {
   const { selectedCurrency, setSelectedCurrency } = useCurrency();
-  const { card, border, activeButton } = useThemeColors();
+  const { activeButton } = useThemeColors();
+
+  const handleCurrencySelect = (code: keyof typeof currencies) => {
+    setSelectedCurrency(code);
+    setShowModal(false);
+  };
+
   return (
     <KModal visible={showModal} onClose={() => setShowModal(false)}>
-      <View style={{ height: screenHeight * 0.7 }}>
-        <View className="flex-row items-center gap-2 py-4">
-          <KText>{selectedCurrency}</KText>
-          <KText variant="h2" fontFamily={FONTS.semiBold}>
+      <View 
+        style={{ 
+          height: screenHeight * 0.7,
+          backgroundColor: '#FFFFFF',
+          borderRadius: 12,
+          padding: 16,
+        }}
+      >
+        {/* Header */}
+        <View className="flex-row items-center gap-2 pb-4 border-b border-gray-200">
+          <KText 
+            variant="h2" 
+            fontFamily={FONTS.semiBold}
+            style={{ color: '#000000' }}
+          >
             Select Currency
           </KText>
         </View>
 
-        <ScrollView>
-          {Object.entries(currencies).map(([code, { symbol, name }]) => (
-            <TouchableOpacity
-              key={code}
-              onPress={() => {
-                setSelectedCurrency(code as keyof typeof currencies);
-                setShowModal(false);
-              }}
-              style={{
-                borderColor: border,
-                backgroundColor:
-                  selectedCurrency === code ? activeButton : card,
-              }}
-              className="border px-4 py-3 my-2 rounded-full"
-            >
-              <KText
-                variant="h3"
+        {/* Currency List */}
+        <ScrollView 
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingTop: 12 }}
+        >
+          {Object.entries(currencies).map(([code, { symbol, name }]) => {
+            const isSelected = selectedCurrency === code;
+            return (
+              <TouchableOpacity
+                key={code}
+                onPress={() => handleCurrencySelect(code as keyof typeof currencies)}
                 style={{
-                  color:
-                    selectedCurrency === code
-                      ? COLOR_PALETTE.LIGHT.text.white
-                      : COLOR_PALETTE.DARK.text.black,
+                  borderColor: isSelected ? activeButton : '#E5E5E5',
+                  backgroundColor: isSelected ? activeButton : '#FFFFFF',
+                  borderWidth: isSelected ? 2 : 1,
                 }}
+                className="px-4 py-3 my-1.5 rounded-lg"
               >
-                {symbol} {name}
-              </KText>
-            </TouchableOpacity>
-          ))}
+                <View className="flex-row justify-between items-center">
+                  <KText
+                    variant="h3"
+                    fontFamily={isSelected ? FONTS.semiBold : FONTS.regular}
+                    style={{
+                      color: isSelected 
+                        ? '#FFFFFF' 
+                        : '#333333',
+                    }}
+                  >
+                    {name}
+                  </KText>
+                  <KText
+                    variant="h3"
+                    fontFamily={isSelected ? FONTS.semiBold : FONTS.regular}
+                    style={{
+                      color: isSelected 
+                        ? '#FFFFFF' 
+                        : '#666666',
+                    }}
+                  >
+                    {symbol}
+                  </KText>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </ScrollView>
       </View>
     </KModal>
